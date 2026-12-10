@@ -131,32 +131,11 @@ export const initialGoals: Goal[] = titles.map((title, i) => ({
 export const intentGroups: { label: string; items: { id: string; label: string; isDefault?: boolean }[] }[] = [
   {
     label: 'Manage',
-    items: [
-      { id: 'manage', label: 'I want to manage goals', isDefault: true },
-      { id: 'company', label: 'I want to view the company goals' },
-      { id: 'archived', label: 'I want to manage the archived goals' },
-    ],
-  },
-  {
-    label: 'Create',
-    items: [
-      { id: 'create', label: 'I want to create a goal' },
-      { id: 'upload', label: 'I want to upload new goals' },
-    ],
+    items: [{ id: 'manage', label: 'I want to manage goals', isDefault: true }],
   },
   {
     label: 'Update',
-    items: [
-      { id: 'checkin', label: 'I want to check in on my goals' },
-      { id: 'edit', label: 'I want to edit my goals' },
-    ],
-  },
-  {
-    label: 'Analyze',
-    items: [
-      { id: 'insights', label: 'I want to view the goal insights (Old)' },
-      { id: 'insights-new', label: 'I want to view the goal insights' },
-    ],
+    items: [{ id: 'checkin', label: 'I want to check-in my goals' }],
   },
 ];
 

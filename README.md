@@ -16,7 +16,7 @@ Live prototype: https://claude.ai/artifact/G4L4kP7YmRV8PNw43cvfgx
 1. **Goals page** (screens 01, 02, 07): intent header, filter chips, collapsible Distribution chart
    with hover tooltip, collapsible Metrics (cards filter the table), searchable goals table.
 2. **Intent menu** (03, 04): "Goals: I want to…" dropdown grouped by Manage / Create / Update / Analyze.
-3. **Bulk check-in** (05, 06): pick "I want to check in on my goals". Edit status, progress and
+3. **Bulk check-in** (05, 06): pick "I want to check-in my goals". Edit status, progress and
    comments per goal; the footer counts changed rows ("2/12 Check-ins completed") and Save is enabled
    once something changed and every progress value is valid. Save records the check-ins and returns
    to the goals page with a confirmation.
