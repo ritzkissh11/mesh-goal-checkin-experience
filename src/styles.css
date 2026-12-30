@@ -283,7 +283,6 @@ tr.dirty td { background: #f7fcfd; }
 
 /* L1 assets + L2 collapse/expand (Figma 42:17973, 42:18089, 42:18121, 42:18124, 42:18129) */
 .rail-logo img, .rail-maven img, .rail-me img { display: block; }
-.rail-logo img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.08)); }
 .rail-maven { margin-bottom: 8px; border-radius: 8px; padding: 2px; }
 .rail-maven:hover, .rail-me:hover { background: rgba(13,129,159,.08); }
 .rail-me { border-radius: 24px; padding: 0; }

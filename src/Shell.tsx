@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronRight, DoubleChevronLeft, SettingsGear, Home, Plus, Search, User } from './icons';
-import meshLogo from './assets/mesh-logo.png';
+import meshLogo from './assets/mesh-logo.svg';
 import askMaven from './assets/ask-maven.png';
 import profile from './assets/profile.png';
 
@@ -12,7 +12,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className={`app ${collapsed ? 'nav-collapsed' : ''}`}>
       <nav className="rail" aria-label="Primary">
-        <div className="rail-logo"><img src={meshLogo} width={40} height={40} alt="Mesh.ai" /></div>
+        <div className="rail-logo"><img src={meshLogo} width={25} height={24} alt="Mesh.ai" /></div>
         <button className="rail-btn"><Search />Search</button>
         <button className="rail-btn"><Home />Home</button>
         <button className="rail-btn active" aria-current="page"><User />Me</button>
