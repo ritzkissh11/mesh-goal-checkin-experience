@@ -43,7 +43,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .rail-btn.active svg, .rail-btn.active svg[fill="currentColor"] { color: #004F67; }
 .rail-spacer { flex: 1; }
 .rail-create { color: var(--teal); }
-.rail-create svg { color: var(--teal); }
+.rail-create svg, .rail-create svg[fill="currentColor"] { color: #0D819F; }
 
 .subnav { width: 240px; flex: none; background: linear-gradient(90deg, #eef8fb, #f7fbfc); padding: 20px 14px 20px 20px; box-shadow: 1px 0 6px rgba(0,0,0,.06); position: relative; z-index: 1; overflow-y: auto; }
 .subnav h6 { margin: 8px 8px 12px; font-size: 12px; letter-spacing: .4px; color: var(--text-2); font-weight: 600; }

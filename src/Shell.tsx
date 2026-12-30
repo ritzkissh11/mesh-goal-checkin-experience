@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronRight, DoubleChevronLeft, SettingsGear, Home, Plus, Search, User } from './icons';
+import { Check, ChevronRight, CreatePlus, DoubleChevronLeft, SettingsGear, Home, Search, User } from './icons';
 import meshLogo from './assets/mesh-logo.svg';
 import askMaven from './assets/ask-maven.png';
 import profile from './assets/profile.png';
@@ -64,7 +64,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <button className="rail-btn"><Home />Home</button>
         <button className="rail-btn active" aria-current="page"><User />Me</button>
         <div className="rail-spacer" />
-        <button className="rail-btn rail-create"><Plus size={22} />Create</button>
+        <button className="rail-btn rail-create"><CreatePlus />Create</button>
         <button className="rail-maven" aria-label="Ask Maven">
           <img src={askMaven} width={52} height={50} alt="" />
         </button>
