@@ -1,11 +1,58 @@
-import { useState, type ReactNode } from 'react';
-import { ChevronRight, DoubleChevronLeft, SettingsGear, Home, Plus, Search, User } from './icons';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronRight, DoubleChevronLeft, SettingsGear, Home, Plus, Search, User } from './icons';
 import meshLogo from './assets/mesh-logo.svg';
 import askMaven from './assets/ask-maven.png';
 import profile from './assets/profile.png';
 
 const products = ['Overview', 'Goals', 'Develop', '1:1', 'Reviews', 'Engagement', 'Initiatives'];
 const settings = ['Notification', 'Calendar', 'Password Reset'];
+const roles = ['Individual', 'Manager', 'Admin'] as const;
+type Role = (typeof roles)[number];
+
+function ProfileSwitcher() {
+  const [role, setRole] = useState<Role>('Individual');
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div className="rail-me-wrap" ref={ref}>
+      <button
+        className="rail-me"
+        aria-label={`Profile, viewing as ${role}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <img src={profile} width={40} height={40} alt="" />
+        <span className="role-tag">{role}</span>
+      </button>
+      {open && (
+        <div className="role-menu" role="menu" aria-label="Switch role">
+          <h5>View as</h5>
+          {roles.map((r) => (
+            <button
+              key={r}
+              role="menuitemradio"
+              aria-checked={r === role}
+              className={r === role ? 'selected' : ''}
+              onClick={() => { setRole(r); setOpen(false); }}
+            >
+              {r}
+              {r === role && <Check size={16} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Shell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -21,9 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <button className="rail-maven" aria-label="Ask Maven">
           <img src={askMaven} width={52} height={50} alt="" />
         </button>
-        <button className="rail-me" aria-label="Profile">
-          <img src={profile} width={40} height={40} alt="" />
-        </button>
+        <ProfileSwitcher />
       </nav>
       <button
         className={`nav-toggle ${collapsed ? 'expand' : 'collapse'}`}
