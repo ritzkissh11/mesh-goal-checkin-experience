@@ -50,9 +50,8 @@ export const people = {
   karan: P('Karan Mehta', '#b07a5a'),
   bianca: P('Bianca Hardy', '#7a8fb0'),
   sibley: P('Sibley Jones', '#8d6fa8'),
-  arya: P('Arya Stark', '#a08a5a'),
   shawney: P('Shawney Lee', '#5a9a8a'),
-  me: P('Kiran Rao', '#c0846a'),
+  me: P('Hattie Cooper', '#c0846a'), // the signed-in user
 };
 
 const owners = [people.karan, people.bianca, people.sibley];

@@ -76,7 +76,7 @@ export default function App() {
       id: `new-${Date.now()}`,
       title: input.title,
       org: 'ABC Corp.',
-      owners: [people.arya],
+      owners: [people.me],
       extraOwners: 0,
       status: 'Not started',
       start: input.start,

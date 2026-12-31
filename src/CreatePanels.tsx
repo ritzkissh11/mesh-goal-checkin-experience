@@ -238,7 +238,7 @@ export function CreateGoal({
                 <div className="cf-collapse-body">
                   <div className="cf-grid">
                     <label className="cf-field"><span className="cf-label">Owner</span>
-                      <span className="cf-static"><Avatar p={people.arya} size={20} /> {people.arya.name}</span>
+                      <span className="cf-static"><Avatar p={people.me} size={20} /> {people.me.name}</span>
                     </label>
                     <label className="cf-field"><span className="cf-label">Visibility</span>
                       <span className="cf-select solid"><select value={visibility} onChange={(e) => setVisibility(e.target.value)}><option>Public</option><option>My team</option><option>Private</option></select></span>
@@ -352,7 +352,7 @@ export function CreateObjective({
               <span className="cf-select plain w120"><Calendar /><select aria-label="Timeline" value={period} onChange={(e) => setPeriod(e.target.value)}>{['2023 Q3', '2023 Q4', '2024 Q1'].map((q) => <option key={q} value={q}>{q.replace(/(\d{4}) (Q\d)/, '$2 $1')}</option>)}</select></span>
               <span className="cf-select solid grow"><Sort /><select aria-label="Select goal to align" value={parent} onChange={(e) => setParent(e.target.value)}><option value="">Select goal to align</option>{parents.map((p) => <option key={p}>{p}</option>)}</select></span>
             </div>
-            <div className="obj-owner"><Users /><Avatar p={people.arya} size={24} /> {people.arya.name}</div>
+            <div className="obj-owner"><Users /><Avatar p={people.me} size={24} /> {people.me.name}</div>
             <div className="obj-help">
               <button className="help-write" onClick={() => setMaven(true)}>
                 <img src={owl} width={30} height={28} alt="" /><span>Help Me Write</span>

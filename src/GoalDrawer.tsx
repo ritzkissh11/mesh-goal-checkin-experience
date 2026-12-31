@@ -284,7 +284,7 @@ export function GoalDrawer({
                 <div className="dl"><Sort />Elevate our brand presence in order to attract</div>
                 <div className="dl"><Calendar />Q4 2023 : Oct 01, 2023 to Dec 31, 2023</div>
                 <div className="dl split">
-                  <span className="dl"><Users /><Avatar p={people.arya} size={20} /> Arya Stark</span>
+                  <span className="dl"><Users /><Avatar p={people.me} size={20} /> {people.me.name}</span>
                   <span className="dl"><Users />No Collaborators</span>
                 </div>
                 <div className="dl"><Users />Owners, Collaborators &amp; their Managers</div>

@@ -131,7 +131,7 @@ export function MavenPanel({
                 <div className="s-row"><Calendar /> <span>{card.period}</span></div>
                 <div className="s-row"><Sort /> <span className="ellipsis">{card.parent}</span></div>
               </div>
-              <div className="s-row"><Users /> <Avatar p={people.arya} size={20} /> <span>{people.arya.name}</span></div>
+              <div className="s-row"><Users /> <Avatar p={people.me} size={20} /> <span>{people.me.name}</span></div>
             </div>
           )}
 
