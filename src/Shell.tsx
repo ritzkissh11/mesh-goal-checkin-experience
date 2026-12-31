@@ -7,10 +7,9 @@ import profile from './assets/profile.png';
 const products = ['Overview', 'Goals', 'Develop', '1:1', 'Reviews', 'Engagement', 'Initiatives'];
 const settings = ['Notification', 'Calendar', 'Password Reset'];
 const roles = ['Individual', 'Manager', 'Admin'] as const;
-type Role = (typeof roles)[number];
+export type Role = (typeof roles)[number];
 
-function ProfileSwitcher() {
-  const [role, setRole] = useState<Role>('Individual');
+function ProfileSwitcher({ role, setRole }: { role: Role; setRole: (r: Role) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -54,22 +53,26 @@ function ProfileSwitcher() {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export type Page = 'home' | 'goals';
+
+export function Shell({ children, page, onNavigate, role, onRole }: { children: ReactNode; page: Page; onNavigate: (p: Page) => void; role: Role; onRole: (r: Role) => void }) {
   const [collapsed, setCollapsed] = useState(false);
+  const home = page === 'home';
   return (
-    <div className={`app ${collapsed ? 'nav-collapsed' : ''}`}>
+    <div className={`app ${collapsed ? 'nav-collapsed' : ''} ${home ? 'is-home' : ''}`}>
       <nav className="rail" aria-label="Primary">
         <div className="rail-logo"><img src={meshLogo} width={25} height={24} alt="Mesh.ai" /></div>
         <button className="rail-btn"><Search />Search</button>
-        <button className="rail-btn"><Home />Home</button>
-        <button className="rail-btn active" aria-current="page"><User />Me</button>
+        <button className={`rail-btn ${home ? 'active' : ''}`} aria-current={home ? 'page' : undefined} onClick={() => onNavigate('home')}><Home />Home</button>
+        <button className={`rail-btn ${!home ? 'active' : ''}`} aria-current={!home ? 'page' : undefined} onClick={() => onNavigate('goals')}><User />Me</button>
         <div className="rail-spacer" />
         <button className="rail-btn rail-create"><CreatePlus />Create</button>
         <button className="rail-maven" aria-label="Ask Maven">
           <img src={askMaven} width={52} height={50} alt="" />
         </button>
-        <ProfileSwitcher />
+        <ProfileSwitcher role={role} setRole={onRole} />
       </nav>
+      {!home && (<>
       <button
         className={`nav-toggle ${collapsed ? 'expand' : 'collapse'}`}
         aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
@@ -91,6 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <hr />
         <span className="company"><SettingsGear />Go to Company Settings<ChevronRight size={14} /></span>
       </aside>
+      </>)}
       <main className="main">{children}</main>
     </div>
   );

@@ -6,7 +6,8 @@ import { ManageView } from './ManageView';
 import type { CreateKind } from './AddNewMenu';
 import { CreateGoal, CreateObjective, type NewGoalInput } from './CreatePanels';
 import { PageHeader } from './PageHeader';
-import { Shell } from './Shell';
+import { Shell, type Page, type Role } from './Shell';
+import { HomeView } from './HomeView';
 import { type Goal, type HistoryEntry, initialGoals, people } from './data';
 import { Check } from './icons';
 
@@ -31,6 +32,8 @@ export default function App() {
   const [openGoal, setOpenGoal] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [creating, setCreating] = useState<CreateKind | null>(null);
+  const [page, setPage] = useState<Page>('home');
+  const [role, setRole] = useState<Role>('Individual');
   const [lastUpdate, setLastUpdate] = useState<{ date: string; count: number } | null>({ date: '2024-06-23', count: 30 });
 
   const flash = (msg: string) => {
@@ -96,7 +99,10 @@ export default function App() {
   const checkinMode = intent === 'checkin';
 
   return (
-    <Shell>
+    <Shell page={page} onNavigate={setPage} role={role} onRole={setRole}>
+      {page === 'home' ? (
+        <HomeView goals={goals} role={role} onOpenGoal={setOpenGoal} onViewPerformance={() => setPage('goals')} onToast={flash} />
+      ) : (
       <div className="stack">
         <PageHeader intent={intent} onIntent={setIntent} compact={checkinMode} />
         {checkinMode ? (
@@ -112,6 +118,7 @@ export default function App() {
           <ManageView goals={goals} onOpenGoal={setOpenGoal} onCreate={setCreating} />
         )}
       </div>
+      )}
       {goal && <GoalDrawer goal={goal} onClose={closeDrawer} onCheckIn={onCheckIn} onApplySuggestion={onApplySuggestion} />}
       {creating === 'goal' && <CreateGoal parents={parents} onClose={closeCreate} onSave={onCreateSave} />}
       {creating === 'objective' && (
