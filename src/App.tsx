@@ -3,6 +3,8 @@ import { BulkCheckin, type Draft } from './BulkCheckin';
 import { GoalDrawer, type CheckInInput } from './GoalDrawer';
 import type { GoalSuggestion } from './MavenPanel';
 import { ManageView } from './ManageView';
+import type { CreateKind } from './AddNewMenu';
+import { CreateGoal, CreateObjective, type NewGoalInput } from './CreatePanels';
 import { PageHeader } from './PageHeader';
 import { Shell } from './Shell';
 import { type Goal, type HistoryEntry, initialGoals, people } from './data';
@@ -28,6 +30,7 @@ export default function App() {
   const [intent, setIntent] = useState('manage');
   const [openGoal, setOpenGoal] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [creating, setCreating] = useState<CreateKind | null>(null);
   const [lastUpdate, setLastUpdate] = useState<{ date: string; count: number } | null>({ date: '2024-06-23', count: 30 });
 
   const flash = (msg: string) => {
@@ -66,6 +69,29 @@ export default function App() {
   };
 
   const closeDrawer = useCallback(() => setOpenGoal(null), []);
+  const closeCreate = useCallback(() => setCreating(null), []);
+  const parents = goals.map((g) => g.title);
+  const onCreateSave = (input: NewGoalInput) => {
+    const g: Goal = {
+      id: `new-${Date.now()}`,
+      title: input.title,
+      org: 'ABC Corp.',
+      owners: [people.arya],
+      extraOwners: 0,
+      status: 'Not started',
+      start: input.start,
+      target: input.target,
+      current: input.start,
+      unit: input.unit,
+      metric: input.metric,
+      period: input.period,
+      lastCheckIn: null,
+      history: [],
+    };
+    setGoals((gs) => [g, ...gs]);
+    setCreating(null);
+    flash(`${input.kind === 'objective' ? 'Objective' : 'Goal'} “${input.title}” added`);
+  };
   const goal = goals.find((g) => g.id === openGoal);
   const checkinMode = intent === 'checkin';
 
@@ -83,10 +109,14 @@ export default function App() {
             onOpenGoal={setOpenGoal}
           />
         ) : (
-          <ManageView goals={goals} onOpenGoal={setOpenGoal} />
+          <ManageView goals={goals} onOpenGoal={setOpenGoal} onCreate={setCreating} />
         )}
       </div>
       {goal && <GoalDrawer goal={goal} onClose={closeDrawer} onCheckIn={onCheckIn} onApplySuggestion={onApplySuggestion} />}
+      {creating === 'goal' && <CreateGoal parents={parents} onClose={closeCreate} onSave={onCreateSave} />}
+      {creating === 'objective' && (
+        <CreateObjective parents={parents} onClose={closeCreate} onSave={onCreateSave} onSwitch={setCreating} />
+      )}
       {toast && (
         <div className="toast" role="status"><Check /> {toast}</div>
       )}

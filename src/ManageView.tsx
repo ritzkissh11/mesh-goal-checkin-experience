@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react';
 import { type Goal, pct } from './data';
 import { AddChildPlus, AddGoal, Company, ChevronDown, ChevronLeft, ChevronRight, CircleChevron, Download, Filter, GoalIcon, More, Plus, Search } from './icons';
 import { Avatars, LineChart, ProgressCell, type ChartPoint } from './shared';
+import { AddNewMenu, type CreateKind } from './AddNewMenu';
 
 const xLabels = ['Apr 1', 'Apr 15', 'Apr 30', 'May 15', 'May 30', 'Jun 15', 'Jun 30', 'Jul 15', 'Jul 30', 'Aug 15', 'Aug 30', 'Sep 15', 'Sep 30', 'Oct 15', 'Oct 30', 'Nov 15', 'Nov 30', 'Dec'];
 const series = [0, 18, 22, 19, 22, 18, 36, 41, 38, 36, 56, 70, 57, 64, 80, 82];
 
 type MetricFilter = null | 'no-checkins' | 'at-risk';
 
-export function ManageView({ goals, onOpenGoal }: { goals: Goal[]; onOpenGoal: (id: string) => void }) {
+export function ManageView({ goals, onOpenGoal, onCreate }: { goals: Goal[]; onOpenGoal: (id: string) => void; onCreate: (k: CreateKind) => void }) {
+  const [addOpen, setAddOpen] = useState(false);
+  const [lastKind, setLastKind] = useState<CreateKind | null>(null);
   const [distOpen, setDistOpen] = useState(true);
   const [metricsOpen, setMetricsOpen] = useState(true);
   const [query, setQuery] = useState('');
@@ -115,7 +118,23 @@ export function ManageView({ goals, onOpenGoal }: { goals: Goal[]; onOpenGoal: (
             <Search size={16} />
             <input placeholder="Search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} aria-label="Search goals" />
           </label>
-          <button className="btn btn-primary btn-lg"><AddGoal /> Add New <ChevronDown size={16} /></button>
+          <div className="add-new">
+            <button
+              className="btn btn-primary btn-lg add-new-btn"
+              aria-haspopup="menu"
+              aria-expanded={addOpen}
+              onClick={() => setAddOpen((o) => !o)}
+            >
+              <AddGoal /> Add New <ChevronDown size={16} />
+            </button>
+            {addOpen && (
+              <AddNewMenu
+                selected={lastKind}
+                onClose={() => setAddOpen(false)}
+                onPick={(k) => { setLastKind(k); setAddOpen(false); onCreate(k); }}
+              />
+            )}
+          </div>
         </div>
         <table className="gtable">
           <thead>
