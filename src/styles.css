@@ -537,6 +537,7 @@ tr.dirty td { background: #f7fcfd; }
 .nudge-copy h3 { margin: 0; font-size: 14px; font-weight: 600; color: #1f2a37; }
 .nudge-copy p { margin: 0; font-size: 14px; color: #344054; line-height: 1.43; }
 .kebab { color: #333; padding: 2px; }
+.kebab[aria-expanded="true"] { background: var(--teal-bg); }
 .nudge-item { border: 1px solid #eaecf0; border-radius: 6px; background: #fff; }
 .goal-nudge { padding: 14px 8px 12px 8px; }
 .goal-nudge.caught-up { display: flex; gap: 8px; align-items: center; color: var(--green); }
@@ -560,3 +561,46 @@ tr.dirty td { background: #f7fcfd; }
 .face { border-radius: 50%; object-fit: cover; flex: none; }
 .view-more { align-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 600; padding: 8px 12px 4px; }
 .view-more:hover { text-decoration: underline; }
+
+/* Snooze a nudge */
+.kebab-wrap { position: relative; flex: none; }
+.kebab-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; width: 180px; background: #fff; border-radius: 8px; padding: 6px; box-shadow: 0 4px 4px 3px rgba(0,0,0,.08), 2px 0 4px 3px rgba(0,0,0,.12); animation: fade .12s; }
+.kebab-menu button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; font-size: 14px; color: #333; text-align: left; }
+.kebab-menu button:hover, .kebab-menu button:focus-visible { background: var(--teal-bg-soft); outline: none; }
+.kebab-menu svg { color: var(--text-2); }
+.nudge-slot { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; transition: grid-template-rows .35s ease .25s, margin .35s ease .25s; }
+.nudge-slot > .nudge { min-height: 0; overflow: visible; }
+.nudge-slot.leaving { grid-template-rows: 0fr; margin-bottom: -10px; pointer-events: none; }
+.nudge-slot.leaving > .nudge { overflow: hidden; animation: nudgeOut .45s cubic-bezier(.5,-0.3,.7,.4) forwards; }
+@keyframes nudgeOut { 0% { transform: none; opacity: 1; } 30% { transform: scale(1.02); } 100% { transform: translateX(60px) scale(.9); opacity: 0; } }
+.nudges-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; background: #fff; border-radius: 6px; text-align: center; color: var(--text-2); animation: fade .3s; }
+.nudges-empty strong { color: #1f2a37; font-size: 16px; }
+
+/* Maven fly-by celebration */
+.flyby { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.flyby-path { position: absolute; left: 0; top: 0; width: 72px; height: 72px; animation: flyAcross 1.6s cubic-bezier(.45,.05,.55,.95) forwards; }
+.flyby-path img { position: relative; z-index: 1; filter: drop-shadow(0 6px 10px rgba(3,142,239,.35)); animation: flap .2s ease-in-out infinite alternate; }
+@keyframes flyAcross {
+  0% { transform: translate(-90px, 80vh) rotate(-18deg); }
+  35% { transform: translate(35vw, 35vh) rotate(-8deg); }
+  65% { transform: translate(65vw, 28vh) rotate(6deg); }
+  100% { transform: translate(calc(100vw + 90px), -10vh) rotate(18deg); }
+}
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.9) translateY(2px); } }
+.spark { position: absolute; left: 10px; top: 36px; width: 10px; height: 10px; border-radius: 50%; opacity: 0; animation: spark .9s ease-out infinite; }
+.spark.s0 { background: #ffc200; animation-delay: 0s; }
+.spark.s1 { background: #ec3b64; animation-delay: .12s; }
+.spark.s2 { background: #008ef0; animation-delay: .24s; }
+.spark.s3 { background: #5cc461; animation-delay: .36s; }
+.spark.s4 { background: #fd812d; animation-delay: .48s; width: 6px; height: 6px; }
+.spark.s5 { background: #84c3f7; animation-delay: .6s; width: 6px; height: 6px; }
+.spark.s6 { background: #ffc200; animation-delay: .72s; width: 6px; height: 6px; }
+@keyframes spark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(-70px, 24px) scale(.2); } }
+.spark.s1, .spark.s4 { --dy: -20px; }
+.spark.s1 { animation-name: sparkUp; } .spark.s4 { animation-name: sparkUp; } .spark.s5 { animation-name: sparkDown; }
+@keyframes sparkUp { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-60px, -26px) scale(.2); } }
+@keyframes sparkDown { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-50px, 44px) scale(.2); } }
+@media (prefers-reduced-motion: reduce) {
+  .flyby { display: none; }
+  .nudge-slot, .nudge-slot.leaving > .nudge { transition: none; animation: none; opacity: 0; }
+}

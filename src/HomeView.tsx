@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type Goal, type Person, pct, people } from './data';
 import { Check, ChevronDown, ChevronRight, More } from './icons';
 import { Avatar, statusClass } from './shared';
@@ -35,19 +35,73 @@ function Face({ p, size = 40 }: { p: Person; size?: number }) {
     : <Avatar p={p} size={size} />;
 }
 
-function Nudge({ title, illus, text, children }: { title: string; illus: string; text: string; children?: ReactNode }) {
+function SnoozeMenu({ title, onSnooze }: { title: string; onSnooze: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
   return (
-    <section className="nudge">
-      <div className="nudge-sum">
-        <img src={illus} width={64} height={66} alt="" />
-        <div className="nudge-copy">
-          <h3>{title}</h3>
-          <p>{text}</p>
+    <div className="kebab-wrap" ref={ref}>
+      <button className="icon-btn kebab" aria-label={`${title} options`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <More size={18} />
+      </button>
+      {open && (
+        <div className="kebab-menu" role="menu">
+          <button role="menuitem" autoFocus onClick={() => { setOpen(false); onSnooze(); }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="8" cy="9" r="5" /><path d="M8 6.5V9l1.5 1M2.5 3l2-1.5M13.5 3l-2-1.5" />
+            </svg>
+            Snooze for later
+          </button>
         </div>
-        <button className="icon-btn kebab" aria-label={`${title} options`}><More size={18} /></button>
+      )}
+    </div>
+  );
+}
+
+function Nudge({
+  title, illus, text, leaving, onSnooze, children,
+}: {
+  title: string; illus: string; text: string; leaving: boolean; onSnooze: () => void; children?: ReactNode;
+}) {
+  return (
+    <div className={`nudge-slot ${leaving ? 'leaving' : ''}`} aria-hidden={leaving || undefined}>
+      <section className="nudge">
+        <div className="nudge-sum">
+          <img src={illus} width={64} height={66} alt="" />
+          <div className="nudge-copy">
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+          <SnoozeMenu title={title} onSnooze={onSnooze} />
+        </div>
+        {children}
+      </section>
+    </div>
+  );
+}
+
+/** Celebration when a nudge is snoozed: Maven flies across the screen leaving a sparkle trail. */
+function MavenFlyby({ onDone }: { onDone: () => void }) {
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const t = window.setTimeout(() => done.current(), 1700);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div className="flyby" aria-hidden="true">
+      <div className="flyby-path">
+        <img src={mavenHead} width={72} height={72} alt="" />
+        {Array.from({ length: 7 }, (_, i) => <span key={i} className={`spark s${i}`} />)}
       </div>
-      {children}
-    </section>
+    </div>
   );
 }
 
@@ -102,6 +156,20 @@ export function HomeView({
 }) {
   const [done, setDone] = useState<Set<string>>(new Set());
   const [moreReviews, setMoreReviews] = useState(false);
+  // Snoozed nudges live only in memory, so they come back when the page is reloaded.
+  const [snoozed, setSnoozed] = useState<Set<string>>(new Set());
+  const [leaving, setLeaving] = useState<Set<string>>(new Set());
+  const [flyby, setFlyby] = useState(0);
+  const snooze = (id: string, title: string) => {
+    setLeaving((s) => new Set(s).add(id));
+    setFlyby((n) => n + 1);
+    window.setTimeout(() => {
+      setSnoozed((s) => new Set(s).add(id));
+      setLeaving((s) => { const n = new Set(s); n.delete(id); return n; });
+    }, 650);
+    onToast(`“${title}” snoozed. It will be back next time you open Home.`);
+  };
+  const nudgeProps = (id: string, title: string) => ({ title, leaving: leaving.has(id), onSnooze: () => snooze(id, title) });
   const mark = (id: string, msg: string) => { setDone((s) => new Set(s).add(id)); onToast(msg); };
 
   // Goal check-in: the goal most in need of a check-in (overdue first, riskiest first).
@@ -137,8 +205,8 @@ export function HomeView({
           <h2>Maven Recommends</h2>
         </header>
 
-        <Nudge
-          title="Cascade your Goals"
+        {!snoozed.has('cascade') && <Nudge
+          {...nudgeProps('cascade', 'Cascade your Goals')}
           illus={illusGoals}
           text="Showcase how you’ll achieve your goals or bring clarity for contributors by calling out specific initiatives that need to be carried out to achieve goals."
         >
@@ -167,10 +235,10 @@ export function HomeView({
           ) : (
             <div className="nudge-item goal-nudge caught-up"><Check /> All your goals have a recent check-in.</div>
           )}
-        </Nudge>
+        </Nudge>}
 
-        <Nudge
-          title="Know your team better"
+        {!snoozed.has('team') && <Nudge
+          {...nudgeProps('team', 'Know your team better')}
           illus={illusTeam}
           text="Some people have recently joined your team. Ask about your teammate's greatest superpowers / strengths that you should know about."
         >
@@ -183,10 +251,10 @@ export function HomeView({
             doneLabel="Added"
             onAction={() => mark('agenda', 'Added to your 1:1 agenda')}
           />
-        </Nudge>
+        </Nudge>}
 
-        <Nudge
-          title="Feedback Request Pending"
+        {!snoozed.has('feedback') && <Nudge
+          {...nudgeProps('feedback', 'Feedback Request Pending')}
           illus={illusFeedback}
           text="A few of your colleagues have requested feedback from you. Please share your recent experience of working with them. Make sure your feedback and relevant to the context, and offer actionable suggestions wherever possible."
         >
@@ -202,10 +270,10 @@ export function HomeView({
               onAction={() => mark(f.id, `Feedback shared with ${f.p.name}`)}
             />
           ))}
-        </Nudge>
+        </Nudge>}
 
-        <Nudge
-          title="Reviews pending on you!"
+        {!snoozed.has('reviews') && <Nudge
+          {...nudgeProps('reviews', 'Reviews pending on you!')}
           illus={illusReviews}
           text="Review the peer forms by providing them with relevant feedback. This can help them gain insights into their performance and improve skills for future success."
         >
@@ -225,8 +293,16 @@ export function HomeView({
             {moreReviews ? 'View Less' : 'View More'}{' '}
             <ChevronDown size={16} style={moreReviews ? { transform: 'rotate(180deg)' } : undefined} />
           </button>
-        </Nudge>
+        </Nudge>}
+        {snoozed.size === 4 && (
+          <div className="nudges-empty">
+            <img src={mavenHead} width={56} height={56} alt="" />
+            <strong>You’re all caught up!</strong>
+            <span>Snoozed recommendations come back the next time you open Home.</span>
+          </div>
+        )}
       </div>
+      {flyby > 0 && <MavenFlyby key={flyby} onDone={() => setFlyby(0)} />}
     </div>
   );
 }
