@@ -244,3 +244,6 @@ export const ThumbUp = ({ size = 20, ...p }: P) => (
 export const ThumbDown = ({ size = 20, ...p }: P) => (
   <svg {...base(size, p)}><path d="M17 13V4h3v9h-3zM17 13l-4 7a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.7 4H17" /></svg>
 );
+export const Pencil = ({ size = 16, ...p }: P) => (
+  <svg {...base(size, p)}><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>
+);

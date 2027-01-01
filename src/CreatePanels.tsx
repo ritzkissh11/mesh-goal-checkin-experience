@@ -191,7 +191,7 @@ export function CreateGoal({
                   <CircleChevron open={trackOpen} /> Tracking
                 </button>
                 <span className="cf-info" title="How progress on this goal is measured"><Info /></span>
-                <OwlButton label="Help me set up tracking" onClick={() => setMaven('tracking')} />
+                <OwlButton label="Help me measure" onClick={() => setMaven('tracking')} />
               </div>
               {trackOpen && (
                 <div className="cf-collapse-body">
@@ -206,7 +206,7 @@ export function CreateGoal({
                         <span className="cf-select solid"><select value={type} onChange={(e) => setType(e.target.value)}><option>Dependent</option><option>Independent</option></select></span>
                       </label>
                       <label className="cf-field"><span className="cf-label">Function</span>
-                        <span className="cf-select solid"><select value={fn} onChange={(e) => setFn(e.target.value)}><option>Sales</option><option>Engineering</option><option>Marketing</option><option>People</option></select></span>
+                        <span className="cf-select solid"><select value={fn} onChange={(e) => setFn(e.target.value)}><option>Sales</option><option>Sum</option><option>Average</option><option>Engineering</option><option>Marketing</option><option>People</option></select></span>
                       </label>
                       <label className="cf-field"><span className="cf-label">Metric Name</span>
                         <span className="cf-input solid"><input value={metric} onChange={(e) => setMetric(e.target.value)} placeholder="Enter name here" /></span>
