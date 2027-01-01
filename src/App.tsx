@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { BulkCheckin, type Draft } from './BulkCheckin';
 import { GoalDrawer, type CheckInInput } from './GoalDrawer';
 import type { GoalSuggestion } from './MavenPanel';
@@ -32,13 +32,15 @@ export default function App() {
   const [openGoal, setOpenGoal] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [creating, setCreating] = useState<CreateKind | null>(null);
-  const [page, setPage] = useState<Page>('home');
+  const [page, setPage] = useState<Page>('goals');
   const [role, setRole] = useState<Role>('Individual');
   const [lastUpdate, setLastUpdate] = useState<{ date: string; count: number } | null>({ date: '2024-06-23', count: 30 });
 
+  const toastTimer = useRef<number>();
   const flash = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 3000);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3000);
   };
 
   const onSaveBulk = (drafts: Record<string, Draft>) => {
