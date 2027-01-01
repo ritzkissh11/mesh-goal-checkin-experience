@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Goal, type Person, pct, people } from './data';
+import { type Goal, type Person, pct, people, shortDate } from './data';
 import { Check, ChevronRight, More } from './icons';
 import { Avatar, statusClass } from './shared';
 import profile from './assets/profile.png';
@@ -7,6 +7,8 @@ import pattern from './assets/card-pattern.png';
 import illusGoals from './assets/illus-goals.png';
 import illusTeam from './assets/illus-team.png';
 import illusFeedback from './assets/illus-feedback.png';
+
+const PROTOTYPE_TODAY = '2024-05-24';
 
 const manager: Person = { name: 'Jasper Daniels', initials: 'JD', color: '#6b8fa8' };
 const team: { p: Person; when: string }[] = [
@@ -44,15 +46,22 @@ export function HomeView({
   role,
   onOpenGoal,
   onViewPerformance,
+  onCheckInAll,
   onToast,
 }: {
   goals: Goal[];
   role: string;
   onOpenGoal: (id: string) => void;
   onViewPerformance: () => void;
+  onCheckInAll: () => void;
   onToast: (msg: string) => void;
 }) {
   const focus = goals.find((g) => g.status === 'At-risk') ?? goals[0];
+  // Goals that need a check-in: never checked in, or not in the last 14 days. Riskiest first.
+  // The sample data is dated May 2024, so "today" for the prototype is pinned to match it.
+  const stale = (g: Goal) => !g.lastCheckIn || new Date(g.lastCheckIn).getTime() < new Date(PROTOTYPE_TODAY).getTime() - 14 * 864e5;
+  const risk = (g: Goal) => (g.status === 'Off-track' ? 0 : g.status === 'At-risk' ? 1 : 2);
+  const due = goals.filter(stale).sort((a, b) => risk(a) - risk(b));
   const [start, setStart] = useState(0);
   const [agenda, setAgenda] = useState<Set<string>>(new Set());
   const shown = [team[start % team.length], team[(start + 1) % team.length]];
@@ -81,6 +90,39 @@ export function HomeView({
       </aside>
 
       <div className="nudges">
+        <section className="nudge checkin-nudge" aria-labelledby="ci-title">
+          <header className="nudge-head">
+            <h3 id="ci-title">Goal check-in</h3>
+            {due.length > 0 && <span className="ci-count">{due.length} due</span>}
+          </header>
+          {due.length === 0 ? (
+            <p className="ci-empty"><Check /> You’re all caught up. Every goal has a recent check-in.</p>
+          ) : (
+            <>
+              <p className="ci-sub">Share progress on goals that haven’t had a check-in in the last 2 weeks.</p>
+              <ul className="ci-list">
+                {due.slice(0, 3).map((g) => (
+                  <li key={g.id} className="nudge-item ci-row">
+                    <div className="ci-main">
+                      <div className="ci-title">{g.title}</div>
+                      <div className="ci-meta">
+                        <span className={`status-pill ${statusClass(g.status)}`}>{g.status}</span>
+                        <span>{Math.round(pct(g))}% achieved</span>
+                        <span>•</span>
+                        <span>{g.lastCheckIn ? `Last check-in ${shortDate(g.lastCheckIn)}` : 'No check-ins yet'}</span>
+                      </div>
+                    </div>
+                    <button className="btn btn-primary" onClick={() => onOpenGoal(g.id)}>Check-in</button>
+                  </li>
+                ))}
+              </ul>
+              <button className="ci-all" onClick={onCheckInAll}>
+                Check-in all {due.length} goals <ChevronRight size={14} />
+              </button>
+            </>
+          )}
+        </section>
+
         <Nudge
           title="Cascade your Goals"
           illus={illusGoals}

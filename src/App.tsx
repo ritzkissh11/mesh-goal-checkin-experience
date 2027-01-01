@@ -101,7 +101,7 @@ export default function App() {
   return (
     <Shell page={page} onNavigate={setPage} role={role} onRole={setRole}>
       {page === 'home' ? (
-        <HomeView goals={goals} role={role} onOpenGoal={setOpenGoal} onViewPerformance={() => setPage('goals')} onToast={flash} />
+        <HomeView goals={goals} role={role} onOpenGoal={setOpenGoal} onViewPerformance={() => setPage('goals')} onCheckInAll={() => { setIntent('checkin'); setPage('goals'); }} onToast={flash} />
       ) : (
       <div className="stack">
         <PageHeader intent={intent} onIntent={setIntent} compact={checkinMode} />
