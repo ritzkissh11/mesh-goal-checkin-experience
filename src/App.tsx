@@ -4,7 +4,7 @@ import { GoalDrawer, type CheckInInput } from './GoalDrawer';
 import type { GoalSuggestion } from './MavenPanel';
 import { ManageView } from './ManageView';
 import type { CreateKind } from './AddNewMenu';
-import { CreateGoal, CreateObjective, type NewGoalInput } from './CreatePanels';
+import { CreateGoal, CreateObjective, type NewGoalInput, type NewKeyResult } from './CreatePanels';
 import { PageHeader } from './PageHeader';
 import { Shell, type Page, type Role } from './Shell';
 import { HomeView } from './HomeView';
@@ -74,26 +74,32 @@ export default function App() {
   const closeDrawer = useCallback(() => setOpenGoal(null), []);
   const closeCreate = useCallback(() => setCreating(null), []);
   const parents = goals.map((g) => g.title);
+  const toGoal = (input: NewGoalInput, n = 0): Goal => ({
+    id: `new-${Date.now()}-${n}`,
+    title: input.title,
+    org: 'ABC Corp.',
+    owners: [people.me],
+    extraOwners: 0,
+    status: 'Not started',
+    start: input.start,
+    target: input.target,
+    current: input.start,
+    unit: input.unit,
+    metric: input.metric,
+    period: input.period,
+    lastCheckIn: null,
+    history: [],
+  });
   const onCreateSave = (input: NewGoalInput) => {
-    const g: Goal = {
-      id: `new-${Date.now()}`,
-      title: input.title,
-      org: 'ABC Corp.',
-      owners: [people.me],
-      extraOwners: 0,
-      status: 'Not started',
-      start: input.start,
-      target: input.target,
-      current: input.start,
-      unit: input.unit,
-      metric: input.metric,
-      period: input.period,
-      lastCheckIn: null,
-      history: [],
-    };
-    setGoals((gs) => [g, ...gs]);
+    setGoals((gs) => [toGoal(input), ...gs]);
     setCreating(null);
     flash(`${input.kind === 'objective' ? 'Objective' : 'Goal'} “${input.title}” added`);
+  };
+  const onObjectiveSave = (obj: NewGoalInput, krs: NewKeyResult[]) => {
+    const rows = [obj, ...krs.map((k) => ({ kind: 'goal' as const, title: k.title, parent: obj.title, period: obj.period, start: k.start, target: k.target, unit: k.unit }))];
+    setGoals((gs) => [...rows.map((r, i) => toGoal(r, i)), ...gs]);
+    setCreating(null);
+    flash(`Objective “${obj.title}” added${krs.length ? ` with ${krs.length} key result${krs.length === 1 ? '' : 's'}` : ''}`);
   };
   const goal = goals.find((g) => g.id === openGoal);
   const checkinMode = intent === 'checkin';
@@ -122,7 +128,7 @@ export default function App() {
       {goal && <GoalDrawer goal={goal} onClose={closeDrawer} onCheckIn={onCheckIn} onApplySuggestion={onApplySuggestion} />}
       {creating === 'goal' && <CreateGoal parents={parents} onClose={closeCreate} onSave={onCreateSave} />}
       {creating === 'objective' && (
-        <CreateObjective parents={parents} onClose={closeCreate} onSave={onCreateSave} onSwitch={setCreating} />
+        <CreateObjective parents={parents} onClose={closeCreate} onSave={onObjectiveSave} />
       )}
       {toast && (
         <div className="toast" role="status"><Check /> {toast}</div>

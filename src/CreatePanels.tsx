@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { people } from './data';
 import {
-  Calendar, ChevronDown, CircleChevron, Close, Doc, Info, KeyResultIcon, ObjectiveIcon,
-  Plus, SaveIcon, Sort, Tag, Trend, Users,
+  Building, ChevronDown, CircleChevron, Close, Flag, Info, ObjectiveIcon,
+  Pencil, Plus, SaveIcon, User, Users,
 } from './icons';
 import { Avatar } from './shared';
 import { MavenAssist, type AssistMode, type AssistResult } from './MavenAssist';
@@ -260,49 +260,96 @@ export function CreateGoal({
 }
 
 /* ------------------------------------------------------------------ */
-/* Objective — Figma 34:118918                                          */
+/* Objective — Figma 315:73396                                          */
 /* ------------------------------------------------------------------ */
+
+export interface NewKeyResult { title: string; start: number; target: number; unit: string }
+
+const LEVELS = [
+  { id: 'Company', icon: <Building size={16} /> },
+  { id: 'Team', icon: <Users size={16} /> },
+  { id: 'Individual', icon: <User size={16} /> },
+] as const;
+const OWNERS = [people.me.name, 'Jasper Daniels', 'Jade Nunez'];
+const SUPPORTS = ['Deliver a must-have product', 'Grow revenue through product-led expansion', 'Become the most reliable platform'];
+const krRange = (k: NewKeyResult) => {
+  const f = (n: number) => (k.unit === '%' ? `${n}%` : k.unit === '$' ? `$${n.toLocaleString()}` : n.toLocaleString());
+  return `${f(k.start)} to ${f(k.target)}`;
+};
+const Clock = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+);
+
+function KeyResultEditor({ value, onDone, onCancel, onRemove }: {
+  value: NewKeyResult;
+  onDone: (k: NewKeyResult) => void;
+  onCancel: () => void;
+  onRemove?: () => void;
+}) {
+  const [title, setTitle] = useState(value.title);
+  const [start, setStart] = useState(value.title ? String(value.start) : '');
+  const [target, setTarget] = useState(value.title ? String(value.target) : '');
+  const [unit, setUnit] = useState(value.unit);
+  const ok = title.trim().length > 0;
+  const done = () => ok && onDone({ title: title.trim(), start: Number(start) || 0, target: Number(target) || 100, unit });
+  const keys = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') done();
+    if (e.key === 'Escape') { e.stopPropagation(); onCancel(); }
+  };
+  return (
+    <li className="okr-item editing" onKeyDown={keys}>
+      <Flag size={16} className="okr-flag" />
+      <div className="okr-edit">
+        <span className="cf-input solid"><input autoFocus aria-label="Key result title" placeholder="e.g. Hire 10 capable engineers" value={title} onChange={(e) => setTitle(e.target.value)} /></span>
+        <div className="okr-edit-row">
+          <span className="cf-input solid"><input inputMode="decimal" aria-label="Start value" placeholder="Start" value={start} onChange={(e) => setStart(e.target.value.replace(/[^\d.]/g, ''))} /></span>
+          <span className="obj-to">to</span>
+          <span className="cf-input solid"><input inputMode="decimal" aria-label="Target value" placeholder="Target" value={target} onChange={(e) => setTarget(e.target.value.replace(/[^\d.]/g, ''))} /></span>
+          <span className="cf-select solid okr-unit"><select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="#">#</option><option value="%">%</option><option value="$">$</option></select></span>
+          <span className="okr-edit-acts">
+            {onRemove && <button className="btn link-btn danger" onClick={onRemove}>Remove</button>}
+            <button className="btn link-btn" onClick={onCancel}>Cancel</button>
+            <button className="btn btn-primary" disabled={!ok} onClick={done}>Done</button>
+          </span>
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export function CreateObjective({
   parents,
   onClose,
   onSave,
-  onSwitch,
 }: {
   parents: string[];
   onClose: () => void;
-  onSave: (g: NewGoalInput) => void;
-  onSwitch: (k: CreateKind) => void;
+  onSave: (objective: NewGoalInput, keyResults: NewKeyResult[]) => void;
 }) {
-  const [kindOpen, setKindOpen] = useState(false);
+  const [level, setLevel] = useState<string>('Team');
   const [title, setTitle] = useState('');
-  const [start, setStart] = useState('');
-  const [target, setTarget] = useState('');
-  const [unit, setUnit] = useState('#');
-  const [metric, setMetric] = useState('');
-  const [period, setPeriod] = useState('2023 Q4');
-  const [parent, setParent] = useState('');
-  const [visibility, setVisibility] = useState('');
-  const [collab, setCollab] = useState('');
-  const [level, setLevel] = useState('');
-  const [tracking, setTracking] = useState('Independent');
-  const [startVal, setStartVal] = useState('0');
-  const [desc, setDesc] = useState('');
+  const [owner, setOwner] = useState(OWNERS[0]);
+  const [supports, setSupports] = useState(SUPPORTS[0]);
+  const [krs, setKrs] = useState<NewKeyResult[]>([]);
+  const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [maven, setMaven] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   useEffect(() => { titleRef.current?.focus(); }, []);
+  const supportOptions = [...SUPPORTS, ...parents.filter((p) => !SUPPORTS.includes(p))];
 
   const save = () =>
-    onSave({
-      kind: 'objective',
-      title: title.trim(),
-      parent: parent || 'Company objectives',
-      period,
-      start: Number(start) || Number(startVal) || 0,
-      target: Number(target) || 100,
-      unit,
-      metric: metric.trim() || undefined,
-    });
+    onSave(
+      {
+        kind: 'objective',
+        title: title.trim(),
+        parent: supports,
+        period: '2024 Q1',
+        start: 0,
+        target: 100,
+        unit: '%',
+      },
+      krs,
+    );
 
   return (
     <CreateFrame
@@ -311,86 +358,81 @@ export function CreateObjective({
       maven={maven && (
         <MavenAssist
           mode="objective"
-          parent={parent || 'Grow the company in 2024'}
+          parent={supports}
           onUse={(r) => { if (r.mode !== 'tracking') setTitle(r.title); setMaven(false); }}
           onCancel={() => setMaven(false)}
         />
       )}
     >
-      <div className="cf-panel">
-        <header className="cf-head obj">
-          <div className="cf-kind">
-            <button className="cf-kind-btn" aria-haspopup="menu" aria-expanded={kindOpen} onClick={() => setKindOpen((o) => !o)}>
-              <ObjectiveIcon size={20} /> Objective <ChevronDown size={16} />
-            </button>
-            {kindOpen && (
-              <div className="add-new-menu small" role="menu">
-                <button role="menuitem" className="an-item selected" onClick={() => setKindOpen(false)}>
-                  <span className="an-ico"><ObjectiveIcon /></span><span className="an-label">Objective</span>
-                </button>
-                <button role="menuitem" className="an-item" onClick={() => onSwitch('goal')}>
-                  <span className="an-ico"><KeyResultIcon /></span><span className="an-label">Goal</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </header>
+      <div className="cf-panel obj2">
+        <header className="cf-head"><h3>Add Objective</h3></header>
         <div className="cf-scroll">
-          <div className="obj-card">
-            <span className="cf-input solid">
-              <ObjectiveIcon size={16} className="purple" />
-              <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What would you like to accomplish" aria-label="Objective title" />
-            </span>
-            <div className="obj-measure">
-              <span className="cf-input solid sm"><input inputMode="decimal" aria-label="Start value" value={start} onChange={(e) => setStart(e.target.value.replace(/[^\d.]/g, ''))} /></span>
-              <span className="obj-to">to</span>
-              <span className="cf-input solid md"><input inputMode="decimal" aria-label="Target value" value={target} onChange={(e) => setTarget(e.target.value.replace(/[^\d.]/g, ''))} /></span>
-              <span className="cf-select dashed sm"><select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option>#</option><option>%</option><option>$</option></select></span>
-              <span className="cf-input solid grow"><input aria-label="Metric" placeholder="" value={metric} onChange={(e) => setMetric(e.target.value)} /></span>
-            </div>
-            <div className="obj-row">
-              <span className="cf-select plain w120"><Calendar /><select aria-label="Timeline" value={period} onChange={(e) => setPeriod(e.target.value)}>{['2023 Q3', '2023 Q4', '2024 Q1'].map((q) => <option key={q} value={q}>{q.replace(/(\d{4}) (Q\d)/, '$2 $1')}</option>)}</select></span>
-              <span className="cf-select solid grow"><Sort /><select aria-label="Select goal to align" value={parent} onChange={(e) => setParent(e.target.value)}><option value="">Select goal to align</option>{parents.map((p) => <option key={p}>{p}</option>)}</select></span>
-            </div>
-            <div className="obj-owner"><Users /><Avatar p={people.me} size={24} /> {people.me.name}</div>
-            <div className="obj-help">
-              <button className="help-write" onClick={() => setMaven(true)}>
-                <img src={owl} width={30} height={28} alt="" /><span>Help Me Write</span>
+          <p className="obj2-banner"><Clock /> Q1 2024 goals · due 15 Jan · visible to everyone</p>
+
+          <div className="obj2-levels" role="radiogroup" aria-label="Objective level">
+            {LEVELS.map((l) => (
+              <button key={l.id} role="radio" aria-checked={level === l.id} className={`obj2-level ${level === l.id ? 'on' : ''}`} onClick={() => setLevel(l.id)}>
+                {l.icon} {l.id}
               </button>
-            </div>
+            ))}
           </div>
 
-          <section className="obj-details">
-            <h6>Other Details</h6>
-            <div className="od-row"><span className="od-l">Time Period:</span>
-              <span className="od-v two"><span className="cf-static dotted"><Calendar /> Oct 01, 2023</span><span className="obj-to">to</span><span className="cf-static dotted"><Calendar /> Oct 31, 2023</span></span>
-            </div>
-            <div className="od-row"><span className="od-l">Visibility:</span>
-              <span className="cf-select dotted od-v"><ObjectiveIcon size={16} /><select value={visibility} onChange={(e) => setVisibility(e.target.value)}><option value="">Select visibility</option><option>Public</option><option>My team</option><option>Private</option></select></span>
-            </div>
-            <div className="od-row"><span className="od-l">Collaborators:</span>
-              <span className="cf-select dotted od-v"><Users /><select value={collab} onChange={(e) => setCollab(e.target.value)}><option value="">Select Collaborators</option><option>Jon Snow</option><option>Sansa Stark</option><option>Tyrion Lannister</option></select></span>
-            </div>
-            <div className="od-row"><span className="od-l">Level:</span>
-              <span className="cf-select dotted od-v"><Tag /><select value={level} onChange={(e) => setLevel(e.target.value)}><option value="">Select Type</option><option>Company</option><option>Department</option><option>Team</option><option>Individual</option></select></span>
-            </div>
-            <div className="od-row"><span className="od-l">Tracking Type:</span>
-              <span className="cf-select dotted od-v"><Trend /><select value={tracking} onChange={(e) => setTracking(e.target.value)}><option>Independent</option><option>Dependent</option></select></span>
-            </div>
-            <div className="od-row"><span className="od-l">Starting Value:</span>
-              <span className="cf-input dotted od-v"><span className="od-play" aria-hidden="true">▷</span><input inputMode="decimal" value={startVal} onChange={(e) => setStartVal(e.target.value.replace(/[^\d.]/g, ''))} aria-label="Starting value" /></span>
-            </div>
-            <div className="od-row"><span className="od-l">Tags:</span>
-              <span className="od-v"><button className="cf-link tight"><Plus size={16} /> Add Tag</button></span>
-            </div>
-            <div className="od-row"><span className="od-l">Description:</span>
-              <span className="cf-input dotted od-v"><Doc /><input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Add Description" aria-label="Description" /></span>
-            </div>
+          <label className="cf-field">
+            <span className="cf-label">Objective</span>
+            <span className="cf-input dotted obj2-title">
+              <ObjectiveIcon size={16} className="purple" />
+              <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What would you like to accomplish?" aria-label="Objective title" />
+              <OwlButton label="Help me write" onClick={() => setMaven(true)} />
+            </span>
+          </label>
+
+          <div className="obj2-row">
+            <label className="cf-field">
+              <span className="cf-label">Owner</span>
+              <span className="cf-select solid"><select value={owner} onChange={(e) => setOwner(e.target.value)}>{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></span>
+            </label>
+            <label className="cf-field">
+              <span className="cf-label">Supports</span>
+              <span className="cf-select solid"><select value={supports} onChange={(e) => setSupports(e.target.value)}>{supportOptions.map((o) => <option key={o}>{o}</option>)}</select></span>
+            </label>
+          </div>
+
+          <section className="obj2-krs" aria-label="Key results">
+            <h4>Key results</h4>
+            <ul className="okr-list">
+              {krs.map((k, i) =>
+                editing === i ? (
+                  <KeyResultEditor
+                    key={i}
+                    value={k}
+                    onDone={(nk) => { setKrs(krs.map((x, j) => (j === i ? nk : x))); setEditing(null); }}
+                    onCancel={() => setEditing(null)}
+                    onRemove={() => { setKrs(krs.filter((_, j) => j !== i)); setEditing(null); }}
+                  />
+                ) : (
+                  <li key={i} className="okr-item">
+                    <Flag size={16} className="okr-flag" />
+                    <span className="okr-text"><strong>{k.title}</strong><small>{krRange(k)}</small></span>
+                    <button className="okr-pencil" aria-label={`Edit “${k.title}”`} onClick={() => setEditing(i)}><Pencil size={16} /></button>
+                  </li>
+                ),
+              )}
+              {editing === 'new' && (
+                <KeyResultEditor
+                  value={{ title: '', start: 0, target: 100, unit: '#' }}
+                  onDone={(nk) => { setKrs([...krs, nk]); setEditing(null); }}
+                  onCancel={() => setEditing(null)}
+                />
+              )}
+            </ul>
+            {editing !== 'new' && (
+              <button className="cf-link" onClick={() => setEditing('new')}><Plus size={16} /> Add key result</button>
+            )}
           </section>
         </div>
         <footer className="cf-foot">
           <button className="btn link-btn" onClick={onClose}>Cancel</button>
-          <SaveSplit disabled={!title.trim()} onSave={save} />
+          <SaveSplit disabled={!title.trim() || editing !== null} onSave={save} />
         </footer>
       </div>
     </CreateFrame>

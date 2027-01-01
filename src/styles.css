@@ -641,3 +641,34 @@ tr.dirty td { background: #f7fcfd; }
 .ma-draft-acts .ok { color: var(--teal); }
 .ma-draft-acts .ok[aria-pressed="true"] { background: var(--teal); color: #fff; }
 .ma-track-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 160px); gap: 14px 32px; padding: 14px 16px; }
+
+/* Add Objective v2 (Figma 315:73396) */
+.obj2 .cf-scroll { display: flex; flex-direction: column; gap: 20px; }
+.obj2-banner { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; background: #f3f5f7; border-radius: 6px; font-size: 13px; color: var(--text-2); }
+.obj2-banner svg { color: #444; flex: none; }
+.obj2-levels { display: flex; gap: 8px; }
+.obj2-level { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; background: #eef1f4; font-size: 13px; color: #333; }
+.obj2-level svg { color: #555; }
+.obj2-level:hover { background: #e3e8ec; }
+.obj2-level.on { background: #c9e9f2; color: #0b6f88; font-weight: 600; }
+.obj2-level.on svg { color: #0b6f88; }
+.obj2-title { border-bottom-style: dotted; }
+.obj2-title input { font-size: 15px; }
+.obj2-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+.obj2-row .cf-select select { font-size: 15px; color: #333; }
+.obj2-krs h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+.okr-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.okr-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #e3e8ec; border-radius: 6px; background: #fff; animation: fade .2s; }
+.okr-item.editing { border-color: var(--teal); }
+.okr-flag { color: var(--teal); margin-top: 6px; flex: none; }
+.okr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.okr-text strong { font-size: 15px; font-weight: 400; color: #333; }
+.okr-text small { font-size: 12px; color: var(--text-2); }
+.okr-pencil { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; color: #555; margin-top: 2px; }
+.okr-pencil:hover { background: #eef2f5; }
+.okr-edit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.okr-edit-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.okr-edit-row > .cf-input { width: 72px; flex: none; }
+.okr-unit { width: 58px; flex: none; }
+.okr-edit-acts { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.link-btn.danger { color: var(--red); }
