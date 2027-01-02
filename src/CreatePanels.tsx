@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { people } from './data';
 import {
-  Building, ChevronDown, CircleChevron, Close, Flag, Info, ObjectiveIcon,
-  Pencil, Plus, SaveIcon, User, Users,
+  Building, ChevronDown, CircleChevron, Close, Info, ObjectiveIcon,
+  Plus, SaveIcon, User, Users,
 } from './icons';
 import { Avatar } from './shared';
 import { MavenAssist, type AssistMode, type AssistResult } from './MavenAssist';
@@ -272,50 +272,9 @@ const LEVELS = [
 ] as const;
 const OWNERS = [people.me.name, 'Jasper Daniels', 'Jade Nunez'];
 const SUPPORTS = ['Deliver a must-have product', 'Grow revenue through product-led expansion', 'Become the most reliable platform'];
-const krRange = (k: NewKeyResult) => {
-  const f = (n: number) => (k.unit === '%' ? `${n}%` : k.unit === '$' ? `$${n.toLocaleString()}` : n.toLocaleString());
-  return `${f(k.start)} to ${f(k.target)}`;
-};
 const Clock = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
 );
-
-function KeyResultEditor({ value, onDone, onCancel, onRemove }: {
-  value: NewKeyResult;
-  onDone: (k: NewKeyResult) => void;
-  onCancel: () => void;
-  onRemove?: () => void;
-}) {
-  const [title, setTitle] = useState(value.title);
-  const [start, setStart] = useState(value.title ? String(value.start) : '');
-  const [target, setTarget] = useState(value.title ? String(value.target) : '');
-  const [unit, setUnit] = useState(value.unit);
-  const ok = title.trim().length > 0;
-  const done = () => ok && onDone({ title: title.trim(), start: Number(start) || 0, target: Number(target) || 100, unit });
-  const keys = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') done();
-    if (e.key === 'Escape') { e.stopPropagation(); onCancel(); }
-  };
-  return (
-    <li className="okr-item editing" onKeyDown={keys}>
-      <Flag size={16} className="okr-flag" />
-      <div className="okr-edit">
-        <span className="cf-input solid"><input autoFocus aria-label="Key result title" placeholder="e.g. Hire 10 capable engineers" value={title} onChange={(e) => setTitle(e.target.value)} /></span>
-        <div className="okr-edit-row">
-          <span className="cf-input solid"><input inputMode="decimal" aria-label="Start value" placeholder="Start" value={start} onChange={(e) => setStart(e.target.value.replace(/[^\d.]/g, ''))} /></span>
-          <span className="obj-to">to</span>
-          <span className="cf-input solid"><input inputMode="decimal" aria-label="Target value" placeholder="Target" value={target} onChange={(e) => setTarget(e.target.value.replace(/[^\d.]/g, ''))} /></span>
-          <span className="cf-select solid okr-unit"><select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="#">#</option><option value="%">%</option><option value="$">$</option></select></span>
-          <span className="okr-edit-acts">
-            {onRemove && <button className="btn link-btn danger" onClick={onRemove}>Remove</button>}
-            <button className="btn link-btn" onClick={onCancel}>Cancel</button>
-            <button className="btn btn-primary" disabled={!ok} onClick={done}>Done</button>
-          </span>
-        </div>
-      </div>
-    </li>
-  );
-}
 
 export function CreateObjective({
   parents,
@@ -330,8 +289,6 @@ export function CreateObjective({
   const [title, setTitle] = useState('');
   const [owner, setOwner] = useState(OWNERS[0]);
   const [supports, setSupports] = useState(SUPPORTS[0]);
-  const [krs, setKrs] = useState<NewKeyResult[]>([]);
-  const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [maven, setMaven] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   useEffect(() => { titleRef.current?.focus(); }, []);
@@ -348,7 +305,7 @@ export function CreateObjective({
         target: 100,
         unit: '%',
       },
-      krs,
+      [],
     );
 
   return (
@@ -397,42 +354,10 @@ export function CreateObjective({
             </label>
           </div>
 
-          <section className="obj2-krs" aria-label="Key results">
-            <h4>Key results</h4>
-            <ul className="okr-list">
-              {krs.map((k, i) =>
-                editing === i ? (
-                  <KeyResultEditor
-                    key={i}
-                    value={k}
-                    onDone={(nk) => { setKrs(krs.map((x, j) => (j === i ? nk : x))); setEditing(null); }}
-                    onCancel={() => setEditing(null)}
-                    onRemove={() => { setKrs(krs.filter((_, j) => j !== i)); setEditing(null); }}
-                  />
-                ) : (
-                  <li key={i} className="okr-item">
-                    <Flag size={16} className="okr-flag" />
-                    <span className="okr-text"><strong>{k.title}</strong><small>{krRange(k)}</small></span>
-                    <button className="okr-pencil" aria-label={`Edit “${k.title}”`} onClick={() => setEditing(i)}><Pencil size={16} /></button>
-                  </li>
-                ),
-              )}
-              {editing === 'new' && (
-                <KeyResultEditor
-                  value={{ title: '', start: 0, target: 100, unit: '#' }}
-                  onDone={(nk) => { setKrs([...krs, nk]); setEditing(null); }}
-                  onCancel={() => setEditing(null)}
-                />
-              )}
-            </ul>
-            {editing !== 'new' && (
-              <button className="cf-link" onClick={() => setEditing('new')}><Plus size={16} /> Add key result</button>
-            )}
-          </section>
         </div>
         <footer className="cf-foot">
           <button className="btn link-btn" onClick={onClose}>Cancel</button>
-          <SaveSplit disabled={!title.trim() || editing !== null} onSave={save} />
+          <SaveSplit disabled={!title.trim()} onSave={save} />
         </footer>
       </div>
     </CreateFrame>

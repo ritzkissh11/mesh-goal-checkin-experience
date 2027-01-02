@@ -643,7 +643,7 @@ tr.dirty td { background: #f7fcfd; }
 .ma-track-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 160px); gap: 14px 32px; padding: 14px 16px; }
 
 /* Add Objective v2 (Figma 315:73396) */
-.obj2 .cf-scroll { display: flex; flex-direction: column; gap: 20px; }
+.obj2 .cf-scroll { display: flex; flex-direction: column; gap: 20px; padding-left: 24px; padding-right: 24px; }
 .obj2-banner { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 14px; background: #f3f5f7; border-radius: 6px; font-size: 13px; color: var(--text-2); }
 .obj2-banner svg { color: #444; flex: none; }
 .obj2-levels { display: flex; gap: 8px; }
