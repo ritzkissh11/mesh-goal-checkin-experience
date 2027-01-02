@@ -644,7 +644,7 @@ tr.dirty td { background: #f7fcfd; }
 
 /* Add Objective v2 (Figma 315:73396) */
 .obj2 .cf-scroll { display: flex; flex-direction: column; gap: 20px; }
-.obj2-banner { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; background: #f3f5f7; border-radius: 6px; font-size: 13px; color: var(--text-2); }
+.obj2-banner { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 14px; background: #f3f5f7; border-radius: 6px; font-size: 13px; color: var(--text-2); }
 .obj2-banner svg { color: #444; flex: none; }
 .obj2-levels { display: flex; gap: 8px; }
 .obj2-level { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; background: #eef1f4; font-size: 13px; color: #333; }
